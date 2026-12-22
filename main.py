@@ -1,47 +1,44 @@
-"""The funniest one-line excuse for forgetting to reply (<=200 chars).
+"""One line, at most 200 characters, for the reply that never sent.
 
-Drafts were ranked on surprise first: the winner blames a filing
-error inside the sender's own head, which is both the most common
-real cause and the hardest one to argue with.
+The drafts compete on a simple rule: the excuse must confess the
+real crime. Nobody forgets a text; they finish the conversation
+privately and forget the audience was never invited.
 """
-import os
-import sys
+from pathlib import Path
+from os import environ
 
-DRAFTS = {
-    "shower": (
-        "Sorry — I composed the perfect reply in the shower, my "
-        "brain stamped it 'sent,' and it took until Thursday to "
-        "notice my thumbs were never involved."
-    ),
-    "wet-cat": (
-        "Your text arrived while I was holding a wet cat and a full "
-        "mug, and by the time I had a free hand I'd aged three "
-        "business days."
-    ),
-    "mind-text": (
-        "I typed 'haha yes' in my mind so convincingly that my "
-        "phone believed me, and honestly, so did I."
-    ),
-}
+EXCUSES = (
+    ("handled",
+     "Sorry - I read it, drafted three replies, picked the funny "
+     "one, laughed at it myself, and my brain filed the whole "
+     "exchange under 'handled.'"),
+    ("fridge",
+     "Your message arrived while I was staring into the fridge "
+     "for answers, and by the time I closed it, three days had "
+     "also closed."),
+    ("screenshot",
+     "I screenshotted your text to reply properly later, which "
+     "my phone counts as a reply and my conscience now does too."),
+)
 
-WINNER = "shower"
+LIMIT = 200
 
 
-def excuse():
-    line = DRAFTS[WINNER]
-    if len(line) > 200 or "\n" in line:
-        sys.exit("excuse must be one line of at most 200 characters")
+def best_excuse():
+    ranked = sorted(EXCUSES, key=lambda item: item[0] != "handled")
+    line = ranked[0][1]
+    if len(line) > LIMIT or "\n" in line:
+        raise SystemExit(f"excuse breaks the gate at {len(line)}")
     return line
 
 
-def run():
-    target_dir = os.getenv("OUTPUT_DIR", "/output")
-    os.makedirs(target_dir, exist_ok=True)
-    with open(os.path.join(target_dir, "entry.txt"), "w",
-              encoding="utf-8") as fh:
-        fh.write(excuse())
-    print("excuse filed, this time for real:", len(excuse()))
+def write_entry(line):
+    folder = Path(environ.get("OUTPUT_DIR", "/output"))
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / "entry.txt"
+    target.write_text(line, encoding="utf-8")
+    print("filed under handled, again:", len(line))
 
 
 if __name__ == "__main__":
-    run()
+    write_entry(best_excuse())
